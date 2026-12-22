@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="subfinder-token" content="__TOKEN__">
+  <title>Subfinder — audyt kont</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="top"><a class="brand" href="/" aria-label="Subfinder, strona główna"><span class="brand-icon" aria-hidden="true">⌕</span> Subfinder</a><span class="local"><span class="dot"></span> Tylko lokalnie</span></header>
+  <main>
+    <div class="intro"><div><p class="eyebrow">PRYWATNY REJESTR</p><h1>Odnajdź swoje konta</h1><p class="muted">Zbierz publiczne ślady, historyczne powiązania i własne subskrypcje w jednym miejscu.</p></div><button id="export" class="secondary">Pobierz CSV</button></div>
+    <div class="metrics" aria-label="Podsumowanie">
+      <div class="metric"><span>Identyfikatory</span><strong id="metric-identifiers">0</strong></div>
+      <div class="metric"><span>Do weryfikacji</span><strong id="metric-review">0</strong></div>
+      <div class="metric"><span>Potwierdzone</span><strong id="metric-confirmed">0</strong></div>
+      <div class="metric"><span>Newslettery</span><strong id="metric-newsletters">0</strong></div>
+    </div>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <div class="workspace">
+      <aside>
+        <section class="panel"><h2>Moje identyfikatory</h2><p class="muted small">Dodaj również stare adresy i aliasy.</p>
+          <form id="identity-form"><label for="identity-kind">Typ</label><select id="identity-kind"><option value="username">Nazwa użytkownika</option><option value="email">Adres e-mail</option></select><label for="identity-value">Identyfikator</label><input id="identity-value" required placeholder="np. moja_nazwa" autocomplete="off" maxlength="254"><label class="check"><input type="checkbox" id="own" required> To mój identyfikator</label><button type="submit">Dodaj</button></form>
+          <ul id="identifiers" class="identifiers"></ul>
+        </section>
+        <section class="panel"><h2>Uruchom skan</h2><p class="muted small">Zewnętrzne źródła otrzymają wybrane identyfikatory.</p>
+          <form id="scan-form"><div class="provider"><label class="check"><input type="checkbox" id="brave"> Brave Search</label><span id="brave-key" class="tag"></span></div><p class="muted tiny">Publiczne wyniki · EN, DE, PL</p><div class="provider"><label class="check"><input type="checkbox" id="hibp"> Have I Been Pwned</label><span id="hibp-key" class="tag"></span></div><p class="muted tiny">Historia znanych wycieków własnych adresów</p><label for="pages">Strony na język (Brave)</label><select id="pages"><option value="1">1 · do 20 wyników</option><option value="2" selected>2 · do 40 wyników</option><option value="3">3 · do 60 wyników</option></select><p class="small muted" id="estimate"></p><label class="check"><input type="checkbox" id="rights"> Mam prawo zapisu wyników w planie Brave</label><label class="check"><input type="checkbox" id="consent" required> Zgadzam się na wysłanie moich identyfikatorów do wybranych API</label><button type="submit" id="scan-button">Skanuj</button></form>
+          <p id="scan-progress" class="small muted" aria-live="polite"></p><details><summary>Konfiguracja API</summary><p class="small">Przed uruchomieniem ustaw zmienne <code>BRAVE_API_KEY</code> i/lub <code>HIBP_API_KEY</code> w terminalu. Uruchom aplikację ponownie.</p><a href="https://brave.com/search/api/" target="_blank" rel="noopener noreferrer">Brave API</a> · <a href="https://haveibeenpwned.com/API/v3" target="_blank" rel="noopener noreferrer">HIBP API</a></details>
+        </section>
+        <section class="panel"><h2>Narzędzia bez API</h2><p class="muted small">Wybierz identyfikator i otwórz wyszukiwanie w przeglądarce.</p><label for="quick-id">Identyfikator</label><select id="quick-id"></select><div id="quick-links" class="quick-links"></div><p class="tiny muted">Zaimportuj metadane z MBOX lub CSV poleceniami opisanymi w README.</p></section>
+      </aside>
+      <div class="results">
+        <section id="live-panel" class="panel" hidden><div class="section-heading"><div><h2>Wyniki publiczne</h2><p class="muted small">Tymczasowe wyniki Brave. Otwórz stronę i sprawdź, czy dotyczy Ciebie. Potwierdzone powiązanie wpisz ręcznie.</p></div><button id="clear-live" class="secondary compact">Wyczyść</button></div><div id="live-list" class="live-list"></div></section>
+        <section class="panel registry"><div class="section-heading"><div><h2>Rejestr powiązań</h2><p class="small muted">Status każdego wpisu ustalasz samodzielnie.</p></div><button id="show-manual" class="secondary compact">+ Dodaj wpis</button></div>
+          <form id="manual-form" class="manual-form" hidden><div class="form-grid"><div><label for="manual-id">Identyfikator</label><select id="manual-id" required></select></div><div><label for="manual-kind">Typ</label><select id="manual-kind"><option value="account">Konto</option><option value="profile">Profil</option><option value="newsletter">Newsletter</option><option value="subscription">Subskrypcja</option><option value="mention">Wzmianka</option></select></div><div><label for="manual-service">Serwis</label><input id="manual-service" required maxlength="250"></div><div><label for="manual-url">Adres URL (opcjonalny)</label><input id="manual-url" type="url"></div></div><label for="manual-note">Notatka (opcjonalna)</label><textarea id="manual-note" rows="2" maxlength="2000"></textarea><div class="actions"><button type="submit">Zapisz wpis</button><button type="button" id="hide-manual" class="secondary">Anuluj</button></div></form>
+          <div class="filters"><label class="sr-only" for="filter-text">Szukaj w rejestrze</label><input id="filter-text" type="search" placeholder="Szukaj serwisu lub aliasu"><label class="sr-only" for="filter-status">Status</label><select id="filter-status"><option value="all">Wszystkie statusy</option><option value="review">Do weryfikacji</option><option value="confirmed">Potwierdzone</option><option value="rejected">Odrzucone</option><option value="closed">Zamknięte</option></select><label class="sr-only" for="filter-kind">Typ</label><select id="filter-kind"><option value="all">Wszystkie typy</option><option value="account">Konto</option><option value="profile">Profil</option><option value="newsletter">Newsletter</option><option value="subscription">Subskrypcja</option><option value="breach">Wyciek</option><option value="mention">Wzmianka</option></select></div>
+          <div id="findings" class="findings"></div><p class="tiny muted attribution">Historia wycieków: <a href="https://haveibeenpwned.com/" target="_blank" rel="noopener noreferrer">Have I Been Pwned</a> · Wyciek nie potwierdza aktywnego konta.</p>
+        </section>
+        <section class="panel"><h2>Historia skanów</h2><div id="history"></div></section>
+      </div>
+    </div>
+    <footer>Subfinder 0.1.0 · Dane zapisane w lokalnej bazie SQLite. Aplikacja nie resetuje haseł, nie loguje się do serwisów i nie wypisuje z newsletterów.</footer>
+  </main>
+</body>
+</html>
